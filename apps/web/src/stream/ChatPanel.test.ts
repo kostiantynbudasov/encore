@@ -1,9 +1,14 @@
-import { flushPromises, mount } from '@vue/test-utils';
-import { describe, expect, it } from 'vitest';
-import type { ChatItem } from '@encore/client';
+import { clientCatalog, type ChatItem } from '@encore/client';
+import { createAppI18n } from '@encore/i18n';
+import { uiCatalog } from '@encore/ui';
+import { config, flushPromises, mount, type VueWrapper } from '@vue/test-utils';
+import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
+import { webCatalog } from '../i18n';
 import ChatPanel from './ChatPanel.vue';
 
-function msg(i: number): ChatItem {
+type MessageLine = Extract<ChatItem, { kind: 'message' }>;
+
+function msg(i: number): MessageLine {
   return {
     kind: 'message',
     id: `m${i}`,
@@ -27,6 +32,33 @@ function fakeScroll(
 function mountPanel(items: ChatItem[], blockedReason: string | null = null) {
   return mount(ChatPanel, { props: { items, status: 'ready', blockedReason } });
 }
+
+/** Mounts the panel with the user scrolled up, away from the newest line. */
+async function scrolledUp(items: ChatItem[]) {
+  const wrapper = mountPanel(items);
+  const list = wrapper.get('[data-testid="chat-list"]');
+  fakeScroll(list.element as HTMLElement, { scrollHeight: 1000, clientHeight: 300 });
+  (list.element as HTMLElement).scrollTop = 100;
+  await list.trigger('scroll');
+  return wrapper;
+}
+
+/** Feeds lines one write at a time, the way the feed applies them (ADR-006). */
+async function receive(wrapper: VueWrapper, ...writes: ChatItem[][]) {
+  for (const items of writes) {
+    await wrapper.setProps({ items });
+    await flushPromises();
+  }
+}
+
+const own = (clientId: string, pending: boolean, i: number): MessageLine => ({
+  ...msg(i),
+  id: pending ? `local-${clientId}` : `m${i}`,
+  clientId,
+  pending,
+  userId: 'me',
+  nickname: 'me',
+});
 
 describe('ChatPanel', () => {
   it('[FR-CHAT-05] follows new messages while the user is at the bottom', async () => {
@@ -65,6 +97,137 @@ describe('ChatPanel', () => {
     await wrapper.setProps({ items: [...full.slice(1), msg(300)] });
     await flushPromises();
     expect(list.scrollTop).toBe(5000);
+  });
+
+  it('[FR-CHAT-07] counts messages from another viewer on the button while scrolled up', async () => {
+    const wrapper = await scrolledUp([msg(1)]);
+    await receive(
+      wrapper,
+      [msg(1), msg(2)],
+      [msg(1), msg(2), msg(3)],
+      [msg(1), msg(2), msg(3), msg(4)],
+    );
+    expect(wrapper.get('.new-messages').text()).toBe('3 new messages ↓');
+  });
+
+  it('[FR-CHAT-07] does not count own pending messages or their confirmations', async () => {
+    const wrapper = await scrolledUp([msg(1)]);
+    await receive(
+      wrapper,
+      [msg(1), own('c1', true, 50)],
+      // Another viewer's line goes before the own pending one, which stays last.
+      [msg(1), msg(2), own('c1', true, 50)],
+      [msg(1), msg(2), own('c1', false, 3)],
+    );
+    expect(wrapper.get('.new-messages').text()).toBe('1 new message ↓');
+  });
+
+  it('[FR-CHAT-07] lowers the count when a moderator deletes an unread message', async () => {
+    const wrapper = await scrolledUp([msg(1)]);
+    await receive(wrapper, [msg(1), msg(2), msg(3), msg(4)]);
+    expect(wrapper.get('.new-messages').text()).toBe('3 new messages ↓');
+    await receive(wrapper, [msg(1), msg(2), msg(4)]);
+    expect(wrapper.get('.new-messages').text()).toBe('2 new messages ↓');
+    await receive(wrapper, [msg(1)]);
+    expect(wrapper.find('.new-messages').exists()).toBe(false);
+  });
+
+  it('[FR-CHAT-07] resets the count and hides the button on scrolling to the bottom', async () => {
+    const wrapper = await scrolledUp([msg(1)]);
+    await receive(wrapper, [msg(1), msg(2)], [msg(1), msg(2), msg(3)]);
+    const list = wrapper.get('[data-testid="chat-list"]');
+    (list.element as HTMLElement).scrollTop = 700;
+    await list.trigger('scroll');
+    expect(wrapper.find('.new-messages').exists()).toBe(false);
+
+    (list.element as HTMLElement).scrollTop = 100;
+    await list.trigger('scroll');
+    await receive(wrapper, [msg(1), msg(2), msg(3), msg(4)]);
+    expect(wrapper.get('.new-messages').text()).toBe('1 new message ↓');
+  });
+
+  it('[FR-CHAT-07] resets the count and hides the button when it is clicked', async () => {
+    const wrapper = await scrolledUp([msg(1)]);
+    await receive(wrapper, [msg(1), msg(2)], [msg(1), msg(2), msg(3)]);
+    await wrapper.get('.new-messages').trigger('click');
+    expect(wrapper.find('.new-messages').exists()).toBe(false);
+
+    const list = wrapper.get('[data-testid="chat-list"]');
+    (list.element as HTMLElement).scrollTop = 100;
+    await list.trigger('scroll');
+    await receive(wrapper, [msg(1), msg(2), msg(3), msg(4)]);
+    expect(wrapper.get('.new-messages').text()).toBe('1 new message ↓');
+  });
+
+  it('[FR-CHAT-07][NFR-I18N-02] uses the Arabic plural form for 1, 2, 3 and 11', async () => {
+    const i18n = createAppI18n([uiCatalog, clientCatalog, webCatalog]);
+    await i18n.setLocale('ar');
+    // In place of the English plugin from test-setup, not next to it.
+    const english = config.global.plugins;
+    config.global.plugins = [i18n.plugin];
+    onTestFinished(async () => {
+      config.global.plugins = english;
+      await i18n.setLocale('en');
+    });
+    const num = (value: number) => new Intl.NumberFormat('ar').format(value);
+    const lines = Array.from({ length: 12 }, (_, i) => msg(i + 1));
+    const wrapper = await scrolledUp(lines.slice(0, 1));
+    const label = () => wrapper.get('.new-messages').text();
+
+    await receive(wrapper, lines.slice(0, 2));
+    expect(label()).toBe('رسالة جديدة واحدة ↓');
+    await receive(wrapper, lines.slice(0, 3));
+    expect(label()).toBe('رسالتان جديدتان ↓');
+    await receive(wrapper, lines.slice(0, 4));
+    expect(label()).toBe(`${num(3)} رسائل جديدة ↓`);
+    await receive(wrapper, lines.slice(0, 12));
+    expect(label()).toBe(`${num(11)} رسالة جديدة ↓`);
+    expect(wrapper.get('.new-messages').attributes('aria-label')).toBe('رسائل جديدة');
+  });
+
+  it('[FR-CHAT-08] keeps the button’s accessible name stable while the count changes', async () => {
+    const wrapper = await scrolledUp([msg(1)]);
+    await receive(wrapper, [msg(1), msg(2)]);
+    const first = wrapper.get('.new-messages');
+    expect(first.text()).toBe('1 new message ↓');
+    expect(first.attributes('aria-label')).toBe('New messages');
+
+    await receive(wrapper, [msg(1), msg(2), msg(3)], [msg(1), msg(2), msg(3), msg(4)]);
+    const later = wrapper.get('.new-messages');
+    expect(later.text()).toBe('3 new messages ↓');
+    // A focused control whose name changes is re-read by some screen readers on every frame.
+    expect(later.attributes('aria-label')).toBe('New messages');
+  });
+
+  describe('screen reader announcement', () => {
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it('[FR-CHAT-08] announces the count politely, at most once per 3 s', async () => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+      const wrapper = await scrolledUp([msg(1)]);
+      const live = wrapper.get('[data-testid="chat-unread-status"]');
+      expect(live.attributes('aria-live')).toBe('polite');
+      expect(live.attributes('role')).toBe('status');
+      expect(live.text()).toBe('');
+
+      await receive(wrapper, [msg(1), msg(2)]);
+      expect(live.text()).toBe('1 new message');
+
+      vi.advanceTimersByTime(500);
+      await receive(wrapper, [msg(1), msg(2), msg(3)], [msg(1), msg(2), msg(3), msg(4)]);
+      // The button follows every message; the announcement waits.
+      expect(wrapper.get('.new-messages').text()).toBe('3 new messages ↓');
+      expect(live.text()).toBe('1 new message');
+
+      vi.advanceTimersByTime(2_500);
+      await flushPromises();
+      expect(live.text()).toBe('3 new messages');
+
+      await wrapper.get('.new-messages').trigger('click');
+      expect(live.text()).toBe('');
+    });
   });
 
   it('[FR-CHAT-03] blocks sending empty and over-long messages and shows the counter', async () => {

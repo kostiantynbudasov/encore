@@ -64,8 +64,10 @@ No sidebar, no user menu, no modal dialogs.
 | Leaderboard       | heading "Top supporters", ordered list                                                  | Top 5 senders by coins; the current user in bold; "No gifts yet. Be the first!"                                            |
 | Chat              | region "Chat", list `data-testid=chat-list`                                             | Messages and gifts in one timeline, last 200; a pending line is dimmed until confirmed                                     |
 | Composer          | textbox "Message" (placeholder "Send a message"), counter, button "Send"                | Disabled while empty or over 300; Enter sends; locked with a reason when offline, banned or reconnecting                   |
-| New messages      | button "New messages ↓"                                                                 | Appears when scrolled up and something new arrives                                                                         |
+| New messages      | button "New messages" (visible text "N new messages ↓")                                 | Shown when scrolled up and others' lines arrive; counts them. Bottom or click resets it. Read aloud at most every 3 s      |
 | Toasts            | status region at the bottom end; button "Dismiss notification"                          | Errors and info; 3 visible at most, each disappears after 4 s                                                              |
+
+**Unread count:** lines sent from this tab (pending or confirmed) are not counted; messages and gifts from anyone else are, including the same user in another tab. A counted line that a moderator deletes stops counting (the count drops); one pushed out of the full 200-line feed still counts. The button's accessible name is always "New messages"; the visible text carries the count. A visually hidden status region `data-testid=chat-unread-status` (`aria-live="polite"`) says "N new messages" at once, then at most once per 3 s with the latest count. It is empty while nothing is unread.
 
 **Blocked states, shown as text above the composer and the gifts:**
 

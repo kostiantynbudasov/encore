@@ -21,7 +21,11 @@ const ar: Translation<typeof en> = {
       label: 'الرسالة',
       placeholder: 'اكتب رسالة',
       send: 'إرسال',
-      newMessages: 'رسائل جديدة ↓',
+      unread:
+        'لا رسائل جديدة ↓ | رسالة جديدة واحدة ↓ | رسالتان جديدتان ↓ | {count} رسائل جديدة ↓ | {count} رسالة جديدة ↓ | {count} رسالة جديدة ↓',
+      unreadLabel: 'رسائل جديدة',
+      unreadAnnouncement:
+        'لا رسائل جديدة | رسالة جديدة واحدة | رسالتان جديدتان | {count} رسائل جديدة | {count} رسالة جديدة | {count} رسالة جديدة',
       empty: 'لا توجد رسائل بعد. قل مرحبًا!',
     },
     gifts: {

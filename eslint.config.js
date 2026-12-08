@@ -31,6 +31,8 @@ export default tseslint.config(
       '**/src/generated/**',
       '**/storybook-static/**',
       '**/playwright-report/**',
+      // Run artifacts of the agent pipeline: git-ignored, never shipped (REGULATION).
+      '.runs/**',
     ],
   },
   js.configs.recommended,

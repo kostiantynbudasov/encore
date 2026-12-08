@@ -68,3 +68,47 @@ test('[NFR-PERF-03] the chat stays smooth and responsive under a chat storm', as
       .toBeLessThan(BUDGET.maxLongTaskMs);
   }
 });
+
+/**
+ * FR-CHAT-07, ADR-007: the same storm while the viewer is scrolled up, so every frame also
+ * runs the unread counter (the run above stays at the bottom, where the counter is idle).
+ */
+test('[NFR-PERF-03][FR-CHAT-07] the chat stays responsive while scrolled up and counting', async ({
+  browser,
+}) => {
+  test.setTimeout(120_000);
+  const page = await viewer(browser, nick('perfup'));
+  await page.goto(`${page.url()}?perf`);
+  const list = page.getByTestId('chat-list');
+  await expect(list).toBeVisible();
+  await page.waitForFunction(() => window.__encorePerf !== undefined);
+
+  // Fill the list so it can scroll, then scroll to the top.
+  await page.evaluate(() => window.__encorePerf!.run({ rate: 200, durationMs: 1_000 }));
+  await expect(list.locator('li')).toHaveCount(200);
+  await list.evaluate((el) => el.scrollTo({ top: 0 }));
+  await expect(list).toHaveJSProperty('scrollTop', 0);
+
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: CPU_SLOWDOWN });
+  const report = (await page.evaluate((options) => window.__encorePerf!.run(options), {
+    rate: 800,
+    durationMs: DURATION_MS,
+  })) as typeof BUDGET;
+  console.log('800 events/s, scrolled up', JSON.stringify(report));
+
+  // The counter really ran: the button counts the storm. Its accessible name stays fixed.
+  await expect(page.getByRole('button', { name: 'New messages', exact: true })).toHaveText(
+    /^[\d,]+ new messages ↓$/,
+  );
+
+  if (process.env.PERF_BUDGETS !== 'off') {
+    expect.soft(report.p95FrameMs, 'p95 frame time, scrolled up').toBeLessThan(BUDGET.p95FrameMs);
+    expect
+      .soft(report.queueDelayP95Ms, 'p95 input queue delay, scrolled up')
+      .toBeLessThan(BUDGET.queueDelayP95Ms);
+    expect
+      .soft(report.maxLongTaskMs, 'longest task, scrolled up')
+      .toBeLessThan(BUDGET.maxLongTaskMs);
+  }
+});

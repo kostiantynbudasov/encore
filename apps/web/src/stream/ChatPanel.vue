@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { byTime, type ChatItem } from '@encore/client';
+import type { ChatItem } from '@encore/client';
 import { MESSAGE_MAX_LENGTH } from '@encore/domain';
 import { useLocaleText } from '@encore/i18n';
 import { ChatMessage, UiButton } from '@encore/ui';
-import { computed, nextTick, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
+import { createUnreadCounter } from './unread';
 
 const props = defineProps<{
   items: readonly ChatItem[];
@@ -13,12 +14,16 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{ send: [text: string]; retry: [] }>();
-const { t, n } = useLocaleText();
+const { t, n, plural } = useLocaleText();
 
 const list = ref<HTMLElement | null>(null);
 const draft = ref('');
 const atBottom = ref(true);
-const hasUnseen = ref(false);
+/** FR-CHAT-07, FR-CHAT-08. */
+const unread = createUnreadCounter();
+// Lines already there when the chat opens are not new.
+unread.seenAll(props.items);
+onBeforeUnmount(unread.dispose);
 const remaining = computed(() => MESSAGE_MAX_LENGTH - draft.value.trim().length);
 const canSend = computed(
   () => !props.blockedReason && draft.value.trim().length > 0 && remaining.value >= 0,
@@ -32,7 +37,7 @@ function onScroll(): void {
   const el = list.value;
   if (!el) return;
   atBottom.value = el.scrollHeight - el.scrollTop - el.clientHeight < 24;
-  if (atBottom.value) hasUnseen.value = false;
+  if (atBottom.value) unread.seenAll(props.items);
 }
 
 function scrollToBottom(): void {
@@ -40,21 +45,21 @@ function scrollToBottom(): void {
   if (!el) return;
   el.scrollTop = el.scrollHeight;
   atBottom.value = true;
-  hasUnseen.value = false;
+  unread.seenAll(props.items);
 }
 
 /**
- * Something new arrived when the last line is newer than before. Not the list's length:
- * once the feed is full (200 lines) every new line drops the oldest, so the length stays
- * the same while messages keep coming.
+ * The feed writes a new frozen array at most once per frame (ADR-006), so the array itself
+ * is watched. Not its length: once the feed is full (200 lines) every new line drops the
+ * oldest. Not its last line either: own pending lines stay last, so another viewer's line
+ * lands before them (ADR-007). The counter decides what is actually new.
  */
 watch(
-  () => props.items.at(-1),
-  async (last, previous) => {
-    if (!last || last === previous || (previous && byTime(last, previous) < 0)) return;
+  () => props.items,
+  async (items) => {
     await nextTick();
     if (atBottom.value) scrollToBottom();
-    else hasUnseen.value = true;
+    else unread.update(items);
   },
 );
 
@@ -83,9 +88,26 @@ function submit(): void {
       </ol>
     </div>
 
-    <button v-if="hasUnseen" type="button" class="new-messages" @click="scrollToBottom">
-      {{ t('web.chat.newMessages') }}
+    <button
+      v-if="unread.count.value > 0"
+      type="button"
+      class="new-messages"
+      :aria-label="t('web.chat.unreadLabel')"
+      @click="scrollToBottom"
+    >
+      {{ plural('web.chat.unread', unread.count.value) }}
     </button>
+    <!--
+      The button's text changes with every line, so its accessible name is fixed; the count
+      reaches screen readers only through this region, at most once per 3 s (ADR-007).
+    -->
+    <p class="ui-visually-hidden" role="status" aria-live="polite" data-testid="chat-unread-status">
+      {{
+        unread.announced.value > 0
+          ? plural('web.chat.unreadAnnouncement', unread.announced.value)
+          : ''
+      }}
+    </p>
 
     <form class="composer" @submit.prevent="submit">
       <p v-if="blockedReason" class="blocked" role="status">{{ blockedReason }}</p>

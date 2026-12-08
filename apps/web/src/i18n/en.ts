@@ -19,7 +19,10 @@ export const en = {
       label: 'Message',
       placeholder: 'Send a message',
       send: 'Send',
-      newMessages: 'New messages ↓',
+      unread: '{count} new message ↓ | {count} new messages ↓',
+      /** The button's accessible name: stable, so a focused button is not re-read per line. */
+      unreadLabel: 'New messages',
+      unreadAnnouncement: '{count} new message | {count} new messages',
       empty: 'No messages yet. Say hi!',
     },
     gifts: {

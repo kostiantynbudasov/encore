@@ -45,7 +45,7 @@ Admin's moderation list does not use `v-memo`. Its action buttons are rendered b
 
 ### A bug the storm found
 
-Auto-scroll watched the list's length. Once the feed is full (200 lines), every new line drops the oldest, so the length stays the same, and auto-scroll and "New messages" silently stopped. It now watches the newest line.
+Auto-scroll watched the list's length. Once the feed is full (200 lines), every new line drops the oldest, so the length stays the same, and auto-scroll and "New messages" silently stopped. It now watches the newest line. (ADR-007 later moved the watch to the array itself, because own pending lines stay last.)
 
 ## Results
 
