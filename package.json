@@ -12,7 +12,7 @@
     "dev": "pnpm build:packages && pnpm -r --parallel --filter \"./apps/*\" dev",
     "lint": "eslint . && node scripts/check-logical-css.mjs && node scripts/check-escape-hatches.mjs",
     "typecheck": "pnpm build:packages && pnpm -r typecheck",
-    "test": "pnpm build:packages && pnpm -r test && node --test scripts/ eslint-rules/",
+    "test": "pnpm build:packages && pnpm -r test && node --test 'scripts/*.test.mjs' 'eslint-rules/*.test.mjs'",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "verify": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm e2e",
