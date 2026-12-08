@@ -23,7 +23,7 @@ You get no account of the builder's reasoning, on purpose. Judge the result.
    - Does the test fail without the change? Read it, and if in doubt run it against the code with the change reverted in your head.
    - Does it assert behaviour, or only a mock or the implementation?
    - Does the QA observation actually show the criterion?
-3. Run what you need, read-only: the relevant tests, `pnpm lint`, `pnpm typecheck`, `git diff`. Do not edit files and do not run anything that writes outside `.runs/`.
+3. Run what you need, read-only: `node scripts/check-run-evidence.mjs .runs/<run-id>`, the relevant tests, `pnpm lint`, `pnpm typecheck`, `git diff`. Do not edit files and do not run anything that writes outside `.runs/`.
 4. Score every rubric area. Look as hard for **over-engineering** as for shortcuts.
 
 ## Output: `.runs/<run-id>/review.md`

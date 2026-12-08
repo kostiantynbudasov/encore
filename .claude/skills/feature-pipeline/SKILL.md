@@ -30,7 +30,7 @@ If it reports that the slice is too big, stop and propose a split to the user.
 
 ## 3. Re-verify (rule 7)
 
-Run `pnpm verify` yourself, and `pnpm perf` too if a criterion is a measurement. Record the outcome in the report. A red run goes back to the builder with the output.
+Run `pnpm verify` yourself, and `pnpm perf` too if a criterion is a measurement. Run `node scripts/check-run-evidence.mjs .runs/<run-id>`: every file the evidence cites must exist, and every test-proven criterion must show an assertion failing first. Record the outcome in the report. A red run goes back to the builder with the output.
 
 ## 4. Use it (rule 2)
 

@@ -1,7 +1,7 @@
 import { composeStories } from '@storybook/vue3-vite';
 import { mount } from '@vue/test-utils';
 import axe from 'axe-core';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, it } from 'vitest';
 import * as chatMessage from './components/ChatMessage.stories';
 import * as giftCard from './components/GiftCard.stories';
 import * as streamList from './components/StreamList.stories';
@@ -22,7 +22,9 @@ afterEach(() => {
 describe('[NFR-A11Y-01] UI kit stories pass axe', () => {
   for (const [suite, module] of Object.entries(suites)) {
     for (const [name, Story] of Object.entries(composeStories(module))) {
-      it(`${suite} / ${name}`, async () => {
+      // The test's own `expect`: Storybook replaces the global one, and Vitest would
+      // then not see the assertion (requireAssertions).
+      it(`${suite} / ${name}`, async ({ expect }) => {
         const host = document.createElement('main');
         document.body.appendChild(host);
         mount(Story, { attachTo: host });

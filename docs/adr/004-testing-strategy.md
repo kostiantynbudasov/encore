@@ -11,15 +11,16 @@ Most of Encore's risk is in a few places: money-like balance updates under concu
 
 **A pyramid by cost, with every test named after the requirement it proves.**
 
-| Layer           | Tool                                    | Runs against                                   | What it owns                                                                       |
-| --------------- | --------------------------------------- | ---------------------------------------------- | ---------------------------------------------------------------------------------- |
-| Domain unit     | Vitest                                  | In-memory adapters of the ports                | Business rules: sign-in, bans, offline streams, pricing, validation. No I/O        |
-| Client logic    | Vitest + jsdom                          | `FakeSocket` (`@encore/client/testing`)        | Optimistic send, rollback by `clientId`, reconnect merge, balance arithmetic       |
-| Components      | Vitest + Vue Test Utils                 | jsdom                                          | Kit components' behaviour, auto-scroll, the virtual list's DOM size                |
-| Accessibility   | axe-core on every Storybook story       | jsdom                                          | NFR-A11Y-01, except colour contrast (checked in the Storybook a11y panel)          |
-| API integration | Vitest + Supertest + socket.io-client   | Real NestJS app and PostgreSQL (`encore_test`) | Guards, validation, error format, transactions, socket events between clients      |
-| End-to-end      | Playwright                              | Built apps + API + PostgreSQL (`encore_e2e`)   | The reviewer walkthrough: two viewers and a moderator in separate browser contexts |
-| Performance     | Playwright, CPU slowed 6× (`pnpm perf`) | Production build, synthetic chat storm         | NFR-PERF-03 budgets; not in `pnpm verify` because timing is noisy (ADR-006)        |
+| Layer             | Tool                                                                | Runs against                                   | What it owns                                                                                                                       |
+| ----------------- | ------------------------------------------------------------------- | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Domain unit       | Vitest                                                              | In-memory adapters of the ports                | Business rules: sign-in, bans, offline streams, pricing, validation. No I/O                                                        |
+| Client logic      | Vitest + jsdom                                                      | `FakeSocket` (`@encore/client/testing`)        | Optimistic send, rollback by `clientId`, reconnect merge, balance arithmetic                                                       |
+| Components        | Vitest + Vue Test Utils                                             | jsdom                                          | Kit components' behaviour, auto-scroll, the virtual list's DOM size                                                                |
+| Accessibility     | axe-core on every Storybook story                                   | jsdom                                          | NFR-A11Y-01, except colour contrast (checked in the Storybook a11y panel)                                                          |
+| API integration   | Vitest + Supertest + socket.io-client                               | Real NestJS app and PostgreSQL (`encore_test`) | Guards, validation, error format, transactions, socket events between clients                                                      |
+| End-to-end        | Playwright                                                          | Built apps + API + PostgreSQL (`encore_e2e`)   | The reviewer walkthrough: two viewers and a moderator in separate browser contexts                                                 |
+| Repository checks | `node --test` (in `pnpm test`), ESLint rules, `scripts/check-*.mjs` | Source files, run artifacts                    | Checks born from corrections (`docs/agents/CHECKS.md`): escape hatches, logical CSS, live counts in accessible names, run evidence |
+| Performance       | Playwright, CPU slowed 6× (`pnpm perf`)                             | Production build, synthetic chat storm         | NFR-PERF-03 budgets; not in `pnpm verify` because timing is noisy (ADR-006)                                                        |
 
 Rules:
 

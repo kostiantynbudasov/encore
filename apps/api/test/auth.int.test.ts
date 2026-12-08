@@ -13,7 +13,8 @@ describe('Auth API', () => {
   beforeEach(() => resetDatabase(t.prisma));
 
   it('[NFR-OPS-01] GET /api/health responds ok', async () => {
-    await http().get('/api/health').expect(200, { status: 'ok' });
+    const res = await http().get('/api/health').expect(200);
+    expect(res.body).toEqual({ status: 'ok' });
   });
 
   it('[FR-AUTH-01] creates a viewer with 1,000 coins on first sign-in', async () => {

@@ -215,6 +215,9 @@ In Arabic the document is `dir="rtl"` and the layout mirrors through CSS logical
 **NFR-I18N-03 — Translatable errors (MUST)**
 Error codes and validation rules, not server text, decide what the user reads. A validation error carries `details.rule` and its limits so the client can translate it.
 
+**NFR-DOC-02 — The feature map matches the apps (MUST)**
+Every literal locator in `docs/agents/FEATURE_MAP.md` (`role "Name"`, with X or N standing for any text, and `data-testid=…`) is found in the running apps in the state the map describes. Agents build their tests and checks from the map, so a stale entry is a defect.
+
 **NFR-QA-01 — Type safety (MUST)**
 TypeScript `strict` everywhere. `any` is banned in source code by a lint rule.
 
@@ -298,6 +301,7 @@ Every row lists the tests that prove it. Paths are relative to the repository ro
 | FR-MOD-04, NFR-PERF-01  | `apps/api/test/moderation.int.test.ts`; `apps/admin/src/views/TransactionsView.test.ts`; `apps/admin/src/transactions/useTransactionsFeed.test.ts`; `e2e/tests/moderation.spec.ts`                                 | Scroll the feed to the end                                                                         |
 | FR-ERR-01..03           | `apps/api/src/common/http-exception.filter.test.ts`; `packages/client/src/http.test.ts`; `packages/ui` `components.test.ts` (states)                                                                               | —                                                                                                  |
 | NFR-PERF-03             | `e2e/tests/chat-load.perf.ts` (`pnpm perf`); `packages/client/src/stream/feed.test.ts`; `apps/web/src/stream/ChatPanel.test.ts` (full feed)                                                                        | Open a stream with `?perf`, run `__encorePerf.run({ rate: 800, durationMs: 5000 })` in the console |
+| NFR-DOC-02              | `e2e/tests/feature-map.spec.ts`                                                                                                                                                                                    | —                                                                                                  |
 | NFR-ARCH-01             | ESLint `no-restricted-imports` per layer (`eslint.config.js`)                                                                                                                                                      | —                                                                                                  |
 | NFR-I18N-01..03         | `packages/i18n/src/i18n.test.ts`; both apps' `src/i18n/catalog.test.ts`; `packages/domain` `validation.test.ts`; `packages/client/src/http.test.ts`; `scripts/check-logical-css.mjs`; `e2e/tests/i18n.spec.ts`     | Switch the header to العربية, then reload                                                          |
 | NFR-SEC-01, 02          | `apps/api/test/*.int.test.ts` (validation, guards, a viewer socket sending `mod:ban`)                                                                                                                              | Call `mod:ban` from a viewer socket: `FORBIDDEN`                                                   |

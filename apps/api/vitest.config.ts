@@ -8,6 +8,8 @@ const testDatabaseUrl =
 export default defineConfig({
   plugins: [swc.vite({ module: { type: 'es6' } })],
   test: {
+    // REGULATION rule 5: a test without a single assertion cannot fail, so it is an error.
+    expect: { requireAssertions: true },
     include: ['src/**/*.test.ts', 'test/**/*.test.ts'],
     environment: 'node',
     globalSetup: ['test/global-setup.ts'],

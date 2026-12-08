@@ -20,6 +20,7 @@ A run directory `.runs/<run-id>/` holding `criteria.md` (confirmed by the user) 
    - one row per criterion: the criterion, then its evidence (test name with its red and green output excerpts, a command and its output, or "needs user-tester: <scenario>"). "All tests pass" is never evidence.
    - **Changed files.**
    - **One-way doors touched**, or "none".
+   - Before you hand over, `node scripts/check-run-evidence.mjs .runs/<run-id>` must pass. Cite only files that are in the run directory or the repository, and never numbers copied from a scratch file.
    - **Corrections**: every time something you did failed (a test, lint, a type error, a wrong assumption). Give what happened, where, and why nothing caught it earlier. Be honest. This list feeds `/make-check`.
 
 ## Never

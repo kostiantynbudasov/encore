@@ -3,6 +3,7 @@ import prettier from 'eslint-config-prettier';
 import vue from 'eslint-plugin-vue';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
+import liveCountName from './eslint-rules/live-count-name.js';
 
 /** Forbids imports that would point outwards from a layer. */
 function layer(files, forbidden) {
@@ -93,6 +94,12 @@ export default tseslint.config(
     '**/apps/web/**',
     '**/apps/api/**',
   ]),
+  // REGULATION rule 5: checks born from corrections (docs/agents/CHECKS.md).
+  {
+    files: ['apps/**/*.vue', 'packages/ui/**/*.vue'],
+    plugins: { encore: { rules: { 'live-count-name': liveCountName } } },
+    rules: { 'encore/live-count-name': 'error' },
+  },
   {
     // Nest dependency injection reads constructor parameter types at runtime.
     files: ['apps/api/**/*.ts'],
