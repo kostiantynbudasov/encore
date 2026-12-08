@@ -1,0 +1,77 @@
+// Data model from SPEC.md §7.3.
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  runtime             = "nodejs"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  viewer
+  moderator
+}
+
+model User {
+  id           String            @id @default(uuid()) @db.Uuid
+  nickname     String
+  // Lower-cased nickname: uniqueness is case-insensitive (SPEC.md §4).
+  nicknameKey  String            @unique @map("nickname_key")
+  role         Role              @default(viewer)
+  balance      Int
+  bannedUntil  DateTime?         @map("banned_until")
+  createdAt    DateTime          @default(now()) @map("created_at")
+  messages     Message[]
+  transactions GiftTransaction[]
+
+  @@map("users")
+}
+
+model Stream {
+  id           String            @id @default(uuid()) @db.Uuid
+  title        String
+  streamerName String            @map("streamer_name")
+  isLive       Boolean           @default(true) @map("is_live")
+  messages     Message[]
+  transactions GiftTransaction[]
+
+  @@map("streams")
+}
+
+model Message {
+  id        String    @id @default(uuid()) @db.Uuid
+  streamId  String    @map("stream_id") @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  text      String
+  createdAt DateTime  @default(now()) @map("created_at")
+  deletedAt DateTime? @map("deleted_at")
+  stream    Stream    @relation(fields: [streamId], references: [id])
+  user      User      @relation(fields: [userId], references: [id])
+
+  @@index([streamId, createdAt])
+  @@map("messages")
+}
+
+model GiftTransaction {
+  id         String   @id @default(uuid()) @db.Uuid
+  streamId   String   @map("stream_id") @db.Uuid
+  fromUserId String   @map("from_user_id") @db.Uuid
+  giftId     String   @map("gift_id")
+  amount     Int
+  // The sender's id for this action: a replay of the same gift is recorded once (ADR-003).
+  clientId   String?  @map("client_id")
+  createdAt  DateTime @default(now()) @map("created_at")
+  stream     Stream   @relation(fields: [streamId], references: [id])
+  fromUser   User     @relation(fields: [fromUserId], references: [id])
+
+  @@unique([fromUserId, clientId])
+  @@index([createdAt, id])
+  @@index([streamId, createdAt])
+  @@index([fromUserId, createdAt])
+  @@map("gift_transactions")
+}

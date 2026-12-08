@@ -1,0 +1,10 @@
+**/node_modules
+**/dist
+**/coverage
+**/src/generated
+**/*.tsbuildinfo
+.git
+.env
+storybook-static
+playwright-report
+test-results

@@ -1,0 +1,34 @@
+{
+  "permissions": {
+    "ask": [
+      "Bash(git commit *)",
+      "Bash(git push *)",
+      "Bash(git tag *)",
+      "Bash(git reset --hard *)",
+      "Bash(git clean *)",
+      "Bash(gh pr merge *)",
+      "Bash(rm *)",
+      "Bash(pnpm publish *)",
+      "Bash(pnpm --filter @encore/api db:reset *)",
+      "Edit(escape-hatches.json)",
+      "Edit(.claude/settings.json)",
+      "Edit(.claude/hooks/**)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Write|Edit|NotebookEdit|mcp__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/one-way-door.mjs\"",
+            "timeout": 10,
+            "onFailure": "block",
+            "statusMessage": "Checking for one-way doors"
+          }
+        ]
+      }
+    ]
+  }
+}

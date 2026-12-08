@@ -1,0 +1,25 @@
+{
+  "name": "@encore/contracts",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "REST and WebSocket contracts shared by Web, Admin and API (NFR-ARCH-02).",
+  "exports": {
+    ".": {
+      "@encore/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@encore/domain": "workspace:*"
+  }
+}

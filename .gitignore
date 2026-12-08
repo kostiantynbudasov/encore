@@ -1,0 +1,12 @@
+node_modules
+dist
+coverage
+.env
+*.log
+.DS_Store
+storybook-static
+playwright-report
+test-results
+apps/api/src/generated
+*.tsbuildinfo
+.runs

@@ -1,0 +1,30 @@
+{
+  "name": "@encore/client",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Browser logic shared by Web and Admin: HTTP, session, navigation, socket and the stream room.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing/fake-socket.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@encore/contracts": "workspace:*",
+    "@encore/domain": "workspace:*",
+    "@encore/i18n": "workspace:*",
+    "pinia": "^4.1.0",
+    "socket.io-client": "^4.8.4",
+    "vue": "^3.5.46",
+    "vue-i18n": "^11.4.27",
+    "vue-router": "^5.6.0"
+  },
+  "devDependencies": {
+    "@vue/test-utils": "^2.6.0",
+    "jsdom": "^31.0.1",
+    "vite": "^8.4.0"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "@encore/e2e",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "End-to-end tests: two viewers and a moderator in real browsers (NFR-QA-02).",
+  "scripts": {
+    "test:e2e": "playwright test --project=e2e",
+    "test:perf": "playwright test --project=perf",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@types/pg": "^8.23.1",
+    "pg": "^8.23.1"
+  }
+}

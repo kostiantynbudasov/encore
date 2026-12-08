@@ -1,0 +1,35 @@
+{
+  "name": "encore",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.23.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "pnpm -r --workspace-concurrency=1 build",
+    "build:packages": "pnpm --filter @encore/domain --filter @encore/contracts build",
+    "dev": "pnpm build:packages && pnpm -r --parallel --filter \"./apps/*\" dev",
+    "lint": "eslint . && node scripts/check-logical-css.mjs && node scripts/check-escape-hatches.mjs",
+    "typecheck": "pnpm build:packages && pnpm -r typecheck",
+    "test": "pnpm build:packages && pnpm -r test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "verify": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm e2e",
+    "storybook": "pnpm --filter @encore/ui storybook",
+    "e2e": "pnpm --filter @encore/e2e test:e2e",
+    "perf": "pnpm --filter @encore/e2e test:perf"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.11",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-vue": "^10.13.0",
+    "globals": "^17.0.0",
+    "prettier": "^3.10.1",
+    "typescript": "~6.0.2",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
+  }
+}

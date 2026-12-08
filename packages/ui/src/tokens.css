@@ -1,0 +1,32 @@
+/* Design tokens and base styles shared by the apps and Storybook. */
+:root {
+  --ui-accent: #c4320a;
+  --ui-accent-soft: color-mix(in srgb, #f79009 16%, transparent);
+  --ui-danger: #b42318;
+  --ui-danger-soft: color-mix(in srgb, #b42318 12%, Canvas);
+  --ui-warning-soft: #fef0c7;
+  --ui-on-warning: #7a2e0e;
+  --ui-surface-inverse: #1f2937;
+  --ui-on-strong: #fff;
+  --ui-border: color-mix(in srgb, currentColor 20%, transparent);
+  --ui-divider: color-mix(in srgb, currentColor 10%, transparent);
+  --ui-muted-opacity: 0.7;
+  --ui-radius: 8px;
+  --ui-focus: #f79009;
+  color-scheme: light dark;
+  font-family: system-ui, sans-serif;
+}
+
+body {
+  margin: 0;
+}
+
+/* Visible to screen readers only. */
+.ui-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

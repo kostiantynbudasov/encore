@@ -1,0 +1,25 @@
+packages:
+  - apps/*
+  - packages/*
+  - e2e
+allowBuilds:
+  '@prisma/engines': true
+  '@swc/core': true
+  esbuild: true
+  prisma: true
+minimumReleaseAgeExclude:
+  - '@vitejs/plugin-vue@6.1.0'
+  - '@storybook/addon-a11y@11.0.0'
+  - '@storybook/addon-docs@11.0.0'
+  - '@storybook/builder-vite@11.0.0'
+  - '@storybook/vue3-vite@11.0.0'
+  - '@storybook/vue3@11.0.0'
+  - storybook@11.0.0
+  - '@playwright/test@1.65.2'
+  - playwright-core@1.65.2
+  - playwright@1.65.2
+  - '@intlify/core-base@11.4.27'
+  - '@intlify/devtools-types@11.4.27'
+  - '@intlify/message-compiler@11.4.27'
+  - '@intlify/shared@11.4.27'
+  - vue-i18n@11.4.27

@@ -1,0 +1,5 @@
+{
+  "CSS direction exception": {
+    "scripts/check-logical-css.mjs": 2
+  }
+}
